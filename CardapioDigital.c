@@ -41,23 +41,24 @@ struct Pedido
 bool adicionar_prato_ao_pedido(struct Pedido *pedido_atual, struct Prato *prato);
 
 void exibir_pedido(struct Pedido *pedido_atual);
-
+bool administrar_pedido(struct Pedido *pedido_atual);
+void limpar_terminal(void);
 
 /* valores constantes
 https://www.geeksforgeeks.org/c/c-define-preprocessor/
 */
 #define COMPRA_MINIMA_PARA_GANHAR_DESCONTO 60
 #define PROCENTAGEM_DE_DESCONTO 0.12
-
+#define OPCAO_MENU_ADMINISTRACAO 9
 int main()  {
     /* 
     variaveis gerais de controle:
-    - pedido_completo: codição principal para manter o programa en execução, quando for true a execução finaliza
+    - encerrar_programa: codição principal para manter o programa en execução, quando for true a execução finaliza
     - opcao_escolhida: armacena o valor digitado pelo usuario (sem validar)
     - usuario_digitou_um_numero: ajuda a validar a entrada do usuario. usado para re-preguntar ao usuario se entrada for invalida
     - opcao_foi_achada: armacena se a busca da opcãoe escolhida pelo usuario foi achada nas opções disponiveis
     */
-    bool pedido_completo = false;
+    bool encerrar_programa = false;
     int opcao_escolhida;
     int usuario_digitou_um_numero; 
     bool opcao_foi_achada = false;
@@ -88,28 +89,25 @@ int main()  {
     int numero_de_pratos_no_cardapio = sizeof(cardapio) / sizeof(cardapio[0]);
 
     // Apresentar o sistema
-    printf("===== Bemvindo a nosso Restaurante =====\n");
-    printf("Use as seguintes opções para fazer seu pedido\n");
+    printf("\nBemvindo a nosso Restaurante Digital!");
 
     // implementar menu de opções
     do {
-        printf("\n=== CARDÁPIO ===\n");
+        printf("\nUse as seguintes opções para ordenar ou administrar seu pedido:\n");
+
+        printf("\n=== OPÇÕES ===\n");
 
         // exibir o cardapio
         for (int i = 0; i < numero_de_pratos_no_cardapio; i++) {
             printf("%i:  R$ %.2f  ... %s\n", cardapio[i].id, cardapio[i].valor, cardapio[i].nome);
         }
 
-        printf("\n=== ADMINISTRAR PEDIDO ===\n");
-        printf("6:  Conferir pedido\n");
-        printf("7:  Remover último prato do pedido\n");
-        printf("8:  Encerrar pedido\n");
-        printf("9:  Cancelar pedido\n");
+        printf("%d: Administrar Pedido \n", OPCAO_MENU_ADMINISTRACAO);
 
-        printf("\n=== DESCONTO ESPECIAL ===\n");
-        printf("Pedidos iguais ou acima de R$ %2.d ganham 12%% de desconto", COMPRA_MINIMA_PARA_GANHAR_DESCONTO);
+        printf("\nOFERTA DE DESCONTO ESPECIAL:\n");
+        printf("*Pedidos iguais ou acima de R$ %2.d ganham 12%% de desconto\n\n", COMPRA_MINIMA_PARA_GANHAR_DESCONTO);
 
-        printf("\nDigite o número da opção desejada: ");
+        printf("\nDigite o numero da opção desejada e presione Enter para continuar: ");
 
         // scanf devolve 1 se leio corretamente a opcao_escolhida
         usuario_digitou_um_numero = scanf("%i", &opcao_escolhida);
@@ -123,7 +121,8 @@ int main()  {
             Mutlei: https://pt.stackoverflow.com/a/43698 
             */ 
             while ( getchar() != '\n' );
-            printf("\n\n\n!! === ERROR === !!\n");
+            limpar_terminal();
+            printf("ERROR !!!\n");
             printf("Só é possivel utilizar numeros. Por favor escolha uma opção valida\n");
 
             continue;
@@ -141,10 +140,11 @@ int main()  {
                 // armacenar o pedido do usuario
                 adicionar_prato_ao_pedido(&pedido_usuario, &cardapio[i]);
                 
-                // exibir pedido atual
+                limpar_terminal();
                 exibir_pedido(&pedido_usuario);
 
                 // perguntar se deseja o agora
+                encerrar_programa = administrar_pedido(&pedido_usuario);
 
                 opcao_foi_achada = true; // marcar busca bem-sucedida
                 break; // sair do loop
@@ -153,33 +153,27 @@ int main()  {
 
         // se ainda oção não for achada procurar nas opções de administrção do pedido 
         if (!opcao_foi_achada) {
-            switch (opcao_escolhida)
-            {
-            case 8:
-                exibir_pedido(&pedido_usuario);
 
-
-                break;
-            case 9:
-
-            default:
-                break;
+            // se a opção escolhida e "Administar Pedido"
+            if (opcao_escolhida == OPCAO_MENU_ADMINISTRACAO) {
+                limpar_terminal();
+                encerrar_programa = administrar_pedido(&pedido_usuario);
+            } else { 
+                // a opção escolhida não forma parte das opções validas
+                limpar_terminal();                
+                printf("ERROR !!!\n");
+                printf("Não foi possivel achar a opção %i, por favor escolhia uma opção valida\n\n", opcao_escolhida);
             }
-        }
+        } 
+        
 
-            
+    } while(!encerrar_programa);
 
-
-
-    } while(!pedido_completo);
-
-    // tratamento de opções switch
-    // validação de entrada
-
-    
     // mensagem de encerramento
-    printf("\n===== Foi um prazer servi-lo, volte Sempre! =====\n");
+    printf("\n===== Pedido =====\n");
+    exibir_pedido(&pedido_usuario);
 
+    printf("Volte sempre!");
 
     // FIM
     return 0;
@@ -188,15 +182,18 @@ int main()  {
 /* Exibe o pedido atual do cliente */
 void exibir_pedido(struct Pedido *pedido_atual)
 {
-    printf("\n=== SEU PEDIDO ATUAL É O SEGUINTE ===\n");
+    printf("***************************************\n");
+    printf("*\n");
+    printf("*  SEU PEDIDO\n");
+    printf("*\n");
+
     for (int i = 0; i < pedido_atual->tipos_de_pratos_pedidos; i++) {
 
         // armacena temporalmente o PratoPedido para facilitar a letura
         struct PratoPedido prato_atual = pedido_atual->pratos[i]; 
         
-        // 
         float valor_total_prato_atual = prato_atual.prato->valor * prato_atual.quantidade;
-        printf("%i  %s  R$ %.2f ... R$ %.2f\n", prato_atual.quantidade, prato_atual.prato->nome, prato_atual.prato->valor, valor_total_prato_atual);
+        printf("*  %iuds  %s ... R$ %.2f\n", prato_atual.quantidade, prato_atual.prato->nome, valor_total_prato_atual);
     }
 
     // armacena o valor do desconto para o pedido
@@ -212,9 +209,13 @@ void exibir_pedido(struct Pedido *pedido_atual)
     float total_a_pagar =  pedido_atual->total - desconto; 
     
     // exibir totais
-    printf("TOTAL do pedido ... R$ %.2f\n", pedido_atual->total);
-    printf("DESCONTO ... R$ %.2f\n", desconto);
-    printf("TOTAL a pagar ... R$ %.2f\n", total_a_pagar);
+    printf("*\n");
+    printf("*  TOTAL sem desconto ......... R$ %.2f\n", pedido_atual->total);
+    printf("*  DESCONTO ................... R$ %.2f\n", desconto);
+    printf("*  TOTAL do pedido ............ R$ %.2f\n", total_a_pagar);
+    printf("*\n");
+    printf("***************************************\n");
+
 }
 
 
@@ -263,5 +264,72 @@ bool adicionar_prato_ao_pedido(struct Pedido *pedido_atual, struct Prato *prato)
     return true;
 }
 
+/* exibe menu secundario para continuar comprando ou finalizar o pedido
+implementa mesma logica que o loop principal em main
+devolve um bool que é suado em main para determinar se o loop principal debe ou não finalizar
+*/
+bool administrar_pedido(struct Pedido *pedido_atual) {
+    bool encerrar_programa = false;
+    bool encerrar_funcao = false;
 
+    int opcao_escolhida;
+    int usuario_digitou_um_numero; 
+    bool opcao_foi_achada = false;
+
+    do {
+        printf("\nADMINISTRAÇÃO DE PEDIDO\n");
+        printf("\n=== OPÇÕES ===\n");
+        printf("1: Continuar Comprando\n");
+        printf("2: Exibir Pedido\n");
+        printf("3: Finalizar Pedido\n\n\n");
+        printf("Digite o numero da opção desejada e presione Enter para continuar: ");
+
+        usuario_digitou_um_numero = scanf("%i", &opcao_escolhida);
+        printf("\n");
+
+        if (usuario_digitou_um_numero != 1) {
+            while ( getchar() != '\n' );
+            limpar_terminal();
+            printf("ERROR !!!\n");
+            printf("Só é possivel utilizar numeros. Por favor escolha uma opção valida\n");
+            continue;
+        }
+        
+        switch (opcao_escolhida)
+        {
+        case 1:
+            limpar_terminal();
+            printf("Exibindo Cardapio...\n");
+            encerrar_funcao = true;
+            encerrar_programa = false;
+            break;
+        case 2:
+            limpar_terminal();
+            printf("Exibindo Pedido...\n\n");
+            exibir_pedido(pedido_atual);
+            encerrar_funcao = false;
+            encerrar_programa = false;
+            break;
+        case 3:
+            limpar_terminal();
+            printf("Encerrando pedido...\n\n");
+            encerrar_funcao = true;
+            encerrar_programa = true;
+            break;
+        default:
+            limpar_terminal();
+            printf("ERROR !!!\n");
+            printf("Não foi possivel achar a opção %i, por favor escolhia uma opção valida\n", opcao_escolhida);
+            break;
+        }
+    } while (!encerrar_funcao);
+
+    return encerrar_programa;
+    
+}
+
+/* separa o conteudo atual do anterior imprimindo 100 linhas em branco */
+void limpar_terminal(void) {
+    for (int i = 0; i < 100; i++) printf("\n");
+}
 
