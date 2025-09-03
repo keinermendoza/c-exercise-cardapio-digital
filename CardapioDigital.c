@@ -107,7 +107,7 @@ int main()  {
         printf("9:  Cancelar pedido\n");
 
         printf("\n=== DESCONTO ESPECIAL ===\n");
-        printf("Pedidos iguais ou acima de R$ %2.f ganham 12%% de desconto", COMPRA_MINIMA_PARA_GANHAR_DESCONTO);
+        printf("Pedidos iguais ou acima de R$ %2.d ganham 12%% de desconto", COMPRA_MINIMA_PARA_GANHAR_DESCONTO);
 
         printf("\nDigite o número da opção desejada: ");
 
