@@ -39,16 +39,9 @@ struct Pedido
 };
 
 bool adicionar_prato_ao_pedido(struct Pedido *pedido_atual, struct Prato *prato);
-void exibir_pedido(struct Pedido *pedido_atual)
 
-// int procurar_produto_pedido(struct Pedido *pedido_atual, struct Prato *prato) {
-//     for (int i = 0; i < pedido_atual->tipos_de_pratos_pedidos; i++) {
-//         if(pedido_atual->pratos[i].prato.id == prato->id){
-//             return i;
-//         }
-//     }
-//     return -1;
-// }
+void exibir_pedido(struct Pedido *pedido_atual);
+
 
 /* valores constantes
 https://www.geeksforgeeks.org/c/c-define-preprocessor/
@@ -148,6 +141,11 @@ int main()  {
                 // armacenar o pedido do usuario
                 adicionar_prato_ao_pedido(&pedido_usuario, &cardapio[i]);
                 
+                // exibir pedido atual
+                exibir_pedido(&pedido_usuario);
+
+                // perguntar se deseja o agora
+
                 opcao_foi_achada = true; // marcar busca bem-sucedida
                 break; // sair do loop
             }
@@ -158,22 +156,7 @@ int main()  {
             switch (opcao_escolhida)
             {
             case 8:
-                printf("\n=== SEU PEDIDO ATUAL É O SEGUINTE ===\n");
-                for (int i = 0; i < pedido_usuario.tipos_de_pratos_pedidos; i++) {
-                    struct PratoPedido prato_atual = pedido_usuario.pratos[i]; 
-                    float valor_total_prato_atual = prato_atual.prato.valor * prato_atual.quantidade;
-                    printf("%i  %s  R$ %.2f ... R$ %.2f\n", prato_atual.quantidade, prato_atual.prato.nome, prato_atual.prato.valor, valor_total_prato_atual);
-                }
-                printf("TOTAL do pedido ... R$ %.2f\n", pedido_usuario.total);
-
-                float desconto = 0;
-                if (pedido_usuario.total >=  COMPRA_MINIMA_PARA_GANHAR_DESCONTO) {
-                    desconto = pedido_usuario.total * PROCENTAGEM_DE_DESCONTO;
-                }
-                float total_a_pagar =  pedido_usuario.total - desconto; 
-                printf("TOTAL do pedido ... R$ %.2f\n", pedido_usuario.total);
-                printf("DESCONTO ... R$ %.2f\n", desconto);
-                printf("TOTAL a pagar ... R$ %.2f\n", total_a_pagar);
+                exibir_pedido(&pedido_usuario);
 
 
                 break;
@@ -200,6 +183,38 @@ int main()  {
 
     // FIM
     return 0;
+}
+
+/* Exibe o pedido atual do cliente */
+void exibir_pedido(struct Pedido *pedido_atual)
+{
+    printf("\n=== SEU PEDIDO ATUAL É O SEGUINTE ===\n");
+    for (int i = 0; i < pedido_atual->tipos_de_pratos_pedidos; i++) {
+
+        // armacena temporalmente o PratoPedido para facilitar a letura
+        struct PratoPedido prato_atual = pedido_atual->pratos[i]; 
+        
+        // 
+        float valor_total_prato_atual = prato_atual.prato->valor * prato_atual.quantidade;
+        printf("%i  %s  R$ %.2f ... R$ %.2f\n", prato_atual.quantidade, prato_atual.prato->nome, prato_atual.prato->valor, valor_total_prato_atual);
+    }
+
+    // armacena o valor do desconto para o pedido
+    float desconto = 0;
+
+    // si o valor do pedido atinge as condições atualizar desconto
+    if (pedido_atual->total >=  COMPRA_MINIMA_PARA_GANHAR_DESCONTO) {
+        // atualiza o valor de desconto
+        desconto = pedido_atual->total * PROCENTAGEM_DE_DESCONTO;
+    }
+
+    // armacena total da conta do pedido
+    float total_a_pagar =  pedido_atual->total - desconto; 
+    
+    // exibir totais
+    printf("TOTAL do pedido ... R$ %.2f\n", pedido_atual->total);
+    printf("DESCONTO ... R$ %.2f\n", desconto);
+    printf("TOTAL a pagar ... R$ %.2f\n", total_a_pagar);
 }
 
 
