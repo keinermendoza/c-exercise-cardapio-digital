@@ -218,10 +218,9 @@ void exibir_pedido(struct Pedido *pedido_atual)
 }
 
 
-/* agrega o prato ao pedido, atualiza a quantidade se já estiver presente 
-devolve:
-true: se o prato já estava no pedido
-false: se o prato NÃO estava no pedido
+/* agrega o prato ao pedido, atualiza a quantidade se já estiver presente devolve:
+true: se o prato NÃO estava no pedido
+false: se o prato já estava no pedido
 
 Struct em funções consultar:
 - geekForGeeks: 4. Passing Structure to Functions https://www.geeksforgeeks.org/c/structures-c/ 
@@ -230,19 +229,39 @@ bool adicionar_prato_ao_pedido(struct Pedido *pedido_atual, struct Prato *prato)
     
     // tentar achar o prato dentro do pedido atual do cliente
     for (int i = 0; i < pedido_atual->tipos_de_pratos_pedidos; i++) {
-        if(pedido_atual->pratos[i].prato.id == prato->id){
-            pedido_atual->pratos[i].quantidade++; // atualizar quantidade do prato
-            pedido_atual->total += prato->valor; // atualizar valor total do pedido
-            return true;
+        if(pedido_atual->pratos[i].prato->id == prato->id){
+            
+            // atualizar quantidade do prato
+            pedido_atual->pratos[i].quantidade++;
+            
+            // atualizar valor total do pedido
+            pedido_atual->total += prato->valor; 
+            
+            // sair indicando que se atualizou a quantidade de um prato presente
+            return false;
         }
     }
 
-    // criar o prato pedido
-    struct PratoPedido novo_prato_pedido = {*prato, 1}; // desreferenciando prato
+    /* criar o prato pedido
+    IMPORTANTE: PratoPedido se cria usando a referencia a um struct Prato e NÃO o struct Prato propriamente 
+    */ 
+    struct PratoPedido novo_prato_pedido = {prato, 1}; 
     
+    // variavel temporal para facilitar a letura
     int posicao_do_prato_no_pedido = pedido_atual->tipos_de_pratos_pedidos; 
-    pedido_atual->pratos[posicao_do_prato_no_pedido] = novo_prato_pedido; // armacenar prato pedido
-    pedido_atual->total += prato->valor; // atualizar valor total do pedido
-    pedido_atual->tipos_de_pratos_pedidos++; // atualizar pocicao atual para proximo novo prato
-    return false;
+    
+    // armacenar prato pedido dentro do pedido
+    pedido_atual->pratos[posicao_do_prato_no_pedido] = novo_prato_pedido; 
+    
+    // atualizar valor total do pedido
+    pedido_atual->total += prato->valor; 
+    
+    // atualizar tipos_de_pratos_pedidos.
+    pedido_atual->tipos_de_pratos_pedidos++; 
+    
+    // sair indicando que se adicionou um novo prato ao pedido
+    return true;
 }
+
+
+
