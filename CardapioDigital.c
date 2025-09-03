@@ -42,7 +42,7 @@ struct Pedido
 /* Valores constantes
 https://www.geeksforgeeks.org/c/c-define-preprocessor/
 */
-#define COMPRA_MINIMA_PARA_GANHAR_DESCONTO 60
+#define COMPRA_MINIMA_PARA_GANHAR_DESCONTO 40
 #define PROCENTAGEM_DE_DESCONTO 0.12
 #define OPCAO_MENU_ADMINISTRACAO 9
 
@@ -72,11 +72,11 @@ int main()  {
     struct Pedido pedido_usuario = {0};
 
     // criação dos pratos
-    struct Prato prato_espetinho = {1, "Espetinho de carne", 8.00};
-    struct Prato prato_pastel = {2, "Pastel de carne", 6.50};
-    struct Prato prato_pamonha = {3, "Pamonha", 5.00};
-    struct Prato prato_pao_de_queijo = {4, "Pão de queijo", 4.50};
-    struct Prato prato_hamburguer = {5, "Hambúrguer com queijo e bacon", 12.00};
+    struct Prato prato_espetinho = {1, "Espetinho de carne", 12.00};
+    struct Prato prato_pastel = {2, "Pastel de carne", 8.50};
+    struct Prato prato_pamonha = {3, "Pamonha", 7.00};
+    struct Prato prato_pao_de_queijo = {4, "Pão de queijo", 6};
+    struct Prato prato_hamburguer = {5, "Hambúrguer com queijo e bacon", 20.00};
 
     // colocar todos os pratos no cardápio 
     struct Prato cardapio[] = {
@@ -171,7 +171,7 @@ int main()  {
     // mensagem de encerramento
     printf("\n===== Pedido =====\n");
     exibir_pedido(&pedido_usuario);
-    printf("Volte sempre!");
+    printf("Volte sempre!\n");
 
     // FIM
     return 0;
